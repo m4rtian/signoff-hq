@@ -1,0 +1,52 @@
+# Projects HQ cards can belong to. Only `agent_tasks = true` projects take agent runs;
+# any project here can hold human cards. Keys (all optional):
+#   repo, remote = "github"|"none", agent_tasks, cloud = "allowed"|"never", note
+#   setup / cleanup     shell commands run in the worktree before the run / when it is removed
+#                       (setup supplies safe test values only, never real secrets). Both run in the
+#                       test command's sandbox: no secrets, no network unless setup_network = true
+#   test_command        run after each finished run under sandbox-exec (worktree-only writes,
+#                       localhost only, scrubbed env); negative_command must FAIL
+#   expected_skips = N    tests this project always skips in the sandbox; more than that shows a
+#                       warning on the card (default 0)
+#   test_env, test_network = true, test_allow_write = [paths]   loosen the test sandbox
+#   allowed_hosts = [..]  hosts the agent's own sandboxed commands may reach
+#   read_paths = [..]     folders in your home the agent's own commands and the test command may read
+#                       (a virtualenv, say); the rest of your home is closed to both
+#   timeout_min         wall-clock limit per run (awake time), default 30
+#   consult_fetch       consult cards only: a shell command HQ runs in the repo before the run,
+#                       outside the agent (which stays offline). It gets HQ_CONSULT_OUT (a fresh folder
+#                       to write data files into), HQ_CONSULT_SOURCES (the card's consult_sources, one
+#                       per line), HQ_CARD and HQ_PROJECT. HQ caps the files (60k characters), refuses
+#                       links or anything that looks like a secret, and embeds them in the prompt; a
+#                       failure sends the card to Needs you and the run never starts (S10-D1)
+
+[hq]
+# Alerts (banners and Slack) are held in this window and listed in the daily note
+# instead. "" turns quiet hours off. Leave mode (hq mode leave) holds them all day.
+quiet_hours = "21:00-08:00"
+
+# Merges happen on GitHub: `hq pr` opens the pull request, `hq accept` re-tests what merged.
+[projects.web-app]
+repo = "~/code/web-app"
+remote = "github"
+agent_tasks = true
+test_command = "python3 -m unittest discover -s tests"
+cleanup = "find . -name __pycache__ -type d -prune -exec rm -rf {} +"
+
+# Lands locally: `hq accept` merges into main after testing the merge result.
+[projects.tools]
+repo = "~/code/tools"
+remote = "none"
+agent_tasks = true
+test_command = "~/code/tools/.venv/bin/python -m pytest -q -p no:cacheprovider"
+read_paths = ["~/code/tools/.venv"]  # so the agent can run the tests itself
+
+# Read-only advice cards only: agents can report here but never change code.
+[projects.reports]
+repo = "~/code/reports"
+agent_tasks = false
+consult_tasks = true
+
+# No repository: your own to-dos on the same board.
+[projects.personal]
+agent_tasks = false

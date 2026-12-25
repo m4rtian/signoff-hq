@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "signoff-hq"
+version = "0.0.1"
+description = "Signoff HQ: a human-in-the-loop orchestrator for coding agents"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+hq = "hq.cli:main"
+
+[tool.setuptools]
+packages = ["hq", "hq.demo"]
+
+[tool.setuptools.package-data]
+hq = ["contract.md", "projects.example.toml"]

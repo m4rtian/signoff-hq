@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+.env*
+.DS_Store
+hq/runs/
+
+# Yours, not the project's
+hq/projects.toml
+roster.yaml
+employees/
+.hq-public-export
